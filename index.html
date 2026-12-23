@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ローマ字えき</title>
+<meta name="claude:search" content="小学生向けのローマ字練習ゲーム。小文字を a から z まで四線に1文字ずつ書き、高さを確かめられる。駅名標の形をした言葉の問題には、つづりを選ぶ・文字をならべる・四線に手で書く、の3つの遊び方で答え、正解すると電車が進む。shi・chi・tsu などの新しいつづり方、のばす音、つまる音、アルファベットの大文字と小文字を練習でき、つづりの表もある。黄色いホームのような見た目。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd22e,#151b3d);--ink:light-dark(#1b1d2a,#f4f2e6);--sign:light-dark(#fff,#fffdf2);--si:#1b1d2a;--blue:#1450c8;--red:#d8341f;--ok:#0b7a43;--deep:light-dark(#f2b900,#222b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:18px 16px 48px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.1;margin:0;font-weight:800}h2{font-size:22px;margin:26px 0 10px;font-weight:800}p{margin:6px 0}
+button{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:12px;padding:8px 16px;background:var(--sign);color:var(--si);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--blue);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.r{font-family:Andika,"Trebuchet MS",sans-serif}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.sign{background:var(--sign);color:var(--si);border-radius:10px;text-align:center;padding:16px 12px 0;overflow:hidden;box-shadow:0 5px 0 #0003}
+.sign b{display:block;font-size:clamp(34px,9vw,60px);line-height:1.2;font-weight:800}
+.sign small{display:block;font-size:18px;min-height:29px}
+.sign .r{font-size:clamp(26px,6vw,40px);line-height:1.35;min-height:1.35em;font-weight:700;overflow-wrap:anywhere}
+.sign .band{height:22px;margin:10px -12px 0;background:linear-gradient(90deg,var(--c,#1450c8) 0 calc(50% - 16px),var(--red) calc(50% - 16px) calc(50% + 16px),var(--c,#1450c8) calc(50% + 16px))}
+#lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+#lines button{display:grid;grid-template-columns:44px 1fr;gap:0 12px;text-align:left;align-items:center;padding:12px;border:4px solid transparent}
+#lines button[aria-pressed=true]{border-color:var(--blue)}
+#lines i{grid-row:span 2;width:44px;height:44px;border-radius:50%;border:7px solid var(--c);display:grid;place-items:center;font-style:normal;font-size:18px}
+#lines small{font-weight:500;font-size:14px;line-height:1.4}
+#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#games button{min-height:76px;font-size:18px;padding:8px}#games small{display:block;font-size:13px;font-weight:500}
+</style>
+<section id="home">
+<h1>ローマ字えき</h1><p>新しい書き方で、しゅうてんまで電車を走らせよう。</p>
+<div class="sign" style="margin-top:14px"><b>きつね</b><small>つ は tu ではなく tsu</small><div class="r">kitsune</div><div class="band"></div></div>
+<button id="toLet" class="go"><span>小文字を書く練習<small>四線に a から z まで、お手本を見て1文字ずつ</small></span><svg viewBox="0 0 150 80" aria-hidden="true"><path d="M4 12h142M4 32h142M4 72h142" stroke="#fff8" stroke-width="1.5"/><path d="M4 55h142" stroke="#ffd22e" stroke-width="2"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 37c-6-8-26-6-26 7 0 14 21 14 26 4V33v22M64 12v43-12c4-14 26-14 26 1s-22 14-26 3M134 37c-6-8-26-6-26 7 0 14 21 14 26 4V33v30c0 12-18 12-24 5"/></g></svg></button>
+<h2>言葉で練習：どの線に乗る？</h2><div id="lines"></div>
+<h2>どうやって遊ぶ？</h2><div id="games">
+<button class="go" data-g="write">書く<small>四線に手書き</small></button>
+<button class="go" data-g="pick">えらぶ<small>正しいのはどれ</small></button>
+<button class="go" data-g="tile">ならべる<small>文字をつなげる</small></button></div>
+<p class="row" style="margin-top:18px"><button id="toTable">書き方の表を見る</button></p>
+</section>
+
+<style>
+#track{position:relative;height:62px;margin:8px 0 14px}
+#track::before{content:"";position:absolute;left:0;right:0;bottom:6px;height:8px;border-radius:4px;background:var(--ink)}
+#dots{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-between}#dots i{width:16px;height:16px;border-radius:50%;background:var(--sign);border:4px solid var(--ink)}
+#train{position:absolute;bottom:13px;left:0;width:92px;transition:left .7s ease-in-out}
+#opts{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#opts button{font-size:28px;min-height:72px}
+#opts .yes{background:var(--ok);color:#fff;opacity:1}#opts .no{background:var(--red);color:#fff;opacity:1}
+#tiles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;justify-content:center}#tiles button{font-size:28px;width:58px;height:62px;padding:0;box-shadow:0 4px 0 #0003}
+#msg{margin-top:14px;min-height:96px;border-radius:12px}#msg.on{background:var(--sign);color:var(--si);padding:12px 16px}
+#msg strong{font-size:22px}#msg .g{color:var(--ok)}#msg .b{color:var(--red)}
+canvas{display:block;width:100%;height:210px;background:#fff;border-radius:12px;margin:14px 0 10px;touch-action:none;cursor:crosshair}
+</style>
+<style>
+#toLet{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:24px;line-height:1.35;padding:14px 18px}#toLet small{display:block;font-size:15px;font-weight:500}#toLet svg{flex:0 1 150px;width:40%}
+#lt{height:auto;margin-top:12px}.cap{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:800;margin-top:14px}.cap+#lt{margin-top:4px}
+.lg{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;margin-top:10px;font-size:14px;line-height:1.35}.lg div{display:flex;flex-wrap:wrap;gap:6px}.lg button{width:46px;padding:0;font-size:24px;line-height:1}
+.lg .ok{background:var(--ok);color:#fff}.lg [aria-current=true]{outline:4px solid var(--blue);outline-offset:-1px}:root[data-theme=dark] .lg [aria-current=true]{outline-color:#8fb4ff}
+#lmsg{background:var(--sign);color:var(--si);border-radius:12px;padding:12px 16px;margin:12px 0;min-height:76px}#lmsg strong{font-size:21px}
+</style>
+<section id="letters" hidden><button id="lhome">もどる</button><h1 style="margin-top:12px;font-size:32px">小文字を書く練習</h1>
+<div class="cap"><span>お手本</span><span>なぞる</span><span>自分で書く</span></div>
+<canvas id="lt"></canvas>
+<div class="row"><button id="lplay">お手本をもう一度</button><button id="lundo">1画もどす</button><button id="lclear">消す</button><button id="lcheck" class="go">高さをたしかめる</button><button id="lnext" class="go">つぎの文字</button></div>
+<div id="lmsg" aria-live="polite"></div>
+<div id="lgs"></div><p style="font-size:14px">赤い線が、文字をのせる線。書き順は、よく使われるものの一つです。</p></section>
+
+<section id="play" hidden>
+<div class="row" style="justify-content:space-between"><button id="quit">やめる</button><span id="count" style="font-weight:800"></span></div>
+<div id="track"><div id="dots"></div>
+<svg id="train" viewBox="0 0 92 40" aria-hidden="true"><path d="M4 6h66q14 0 19 24v4H4z" fill="var(--blue)"/><path d="M4 24h83l2 6v4H4z" fill="#fff"/><path d="M72 10q8 2 11 13H72z" fill="#cdeaff"/><g fill="#cdeaff"><rect x="10" y="11" width="14" height="10" rx="2"/><rect x="29" y="11" width="14" height="10" rx="2"/><rect x="48" y="11" width="14" height="10" rx="2"/></g><g fill="#1b1d2a" stroke="#fff" stroke-width="1.5"><circle cx="17" cy="35" r="4"/><circle cx="33" cy="35" r="4"/><circle cx="61" cy="35" r="4"/><circle cx="77" cy="35" r="4"/></g></svg></div>
+<div class="sign" id="qs"><b id="kana"></b><small id="kan"></small><div class="r" id="ans"></div><div class="band"></div></div>
+<div id="opts"></div>
+<div id="tilebox"><div id="tiles" class="r"></div><div class="row" style="justify-content:center"><button id="back">1つもどす</button><button id="clear">ぜんぶ消す</button><button id="check" class="go">これでOK</button></div></div>
+<div id="writebox"><canvas id="cv"></canvas><div class="row"><button id="wclear">消す</button><button id="wundo">1画もどす</button><button id="guide" aria-pressed="false">なぞって書く</button><button id="wcheck" class="go">お手本とくらべる</button></div></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row" id="self" style="margin-top:10px"><button id="ng">もう一回あとで書く</button><button id="good" class="go">書けた！</button></div>
+<button id="next" class="go" style="width:100%;margin-top:10px">つぎの駅へ</button>
+</section>
+
+<section id="end" hidden><h1>しゅうてん！</h1><p id="score" style="font-size:20px"></p><div id="review"></div>
+<p class="row" style="margin-top:18px"><button id="again" class="go">もう一回乗る</button><button id="home2">線をえらぶ</button></p></section>
+
+<style>
+#tb{display:grid;gap:6px}#tb div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#tb.y div{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tb span,#ty span{background:var(--sign);color:var(--si);border-radius:8px;text-align:center;line-height:1.25;padding:5px 2px;font-size:15px}#tb em,#ty em{display:block;font:700 21px/1.25 Andika,sans-serif}
+.ch{outline:4px solid var(--red);outline-offset:-4px}#ty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.rule{background:var(--sign);color:var(--si);border-radius:10px;padding:12px 16px;margin:10px 0}.rule .r{font-size:21px;font-weight:700}
+</style>
+<section id="table" hidden><button id="home3">もどる</button><h1 style="margin-top:14px">書き方の表</h1><p>赤いわくは、前の書き方（si、tu など）から変わったところ。</p>
+<div id="tb"></div><div id="ty"></div>
+<h2>のばす音は、2つの書き方がある</h2>
+<div class="rule">上にぼうをつける（基本の書き方）<br><span class="r">okāsan　otōsan　kūki</span></div>
+<div class="rule">かなのとおりに母音をならべる<br><span class="r">okaasan　otousan　kuuki</span></div>
+<div class="rule">「いい」「えい」とかなで書く言葉は、そのままならべるのがふつう<br><span class="r">niisan（兄さん）　heisei（平成）</span></div>
+<h2>つまる音・はねる音</h2>
+<div class="rule">小さい「っ」は、つぎの文字を1つふやす<br><span class="r">kitte　zasshi　maccha</span></div>
+<div class="rule">「ん」はいつも n。つぎが a i u e o y のときは ' で切る<br><span class="r">shinbun　hon'ya　kin'en</span></div>
+<div class="rule">人や場所の名前は、はじめを大文字にする<br><span class="r">Gon　Niigata</span></div>
+<p style="font-size:14px">もとにした決まり：「ローマ字のつづり方」（令和7年内閣告示第4号）と文化庁のQ&amp;A</p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),sh=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const W={k:'はキーボードで打つときの打ち方。「ぢ」は ji、「づ」は zu と書くよ。',o:'は前の書き方。今は変わったよ。',m:'の m は使わないよ。「ん」はいつも n。',d:'だと小さい「っ」がうまく入っていないよ。つぎの文字を1つふやそう。',l:'だとのばす音が足りないよ。',e:'はかなとちがうよ。かなのとおりに母音をならべよう。',n:"だと「な・に・にゃ」のように読めてしまうよ。' で切ろう。",t:'は英語などで見る書き方。決まりでは c を重ねるよ。',c:'は名前なので、はじめを大文字にしよう。',x:'は音がちがうよ。よく見てみよう。'};
+// [かな, 漢字など, 正しいつづり(|で複数), まちがい:理由]
+const L=[
+{n:'変わった文字線',d:'shi・chi・tsu・fu・ji・sha など',c:'#d8341f',m:'し',w:[
+['すし','','sushi','susi:o,suchi:x'],['しま','島','shima','sima:o,chima:x'],['ちず','地図','chizu','tizu:o,shizu:x'],['つき','月','tsuki','tuki:o,suki:x'],['つくえ','机','tsukue','tukue:o,sukue:x'],['ふね','船','fune','hune:o,fane:x'],['ふじさん','富士山','Fujisan','Huzisan:o,fujisan:c'],['じしゃく','','jishaku','zisyaku:o,jisaku:x'],['しゃしん','写真','shashin','syasin:o,sashin:x'],['おちゃ','お茶','ocha','otya:o,osha:x'],['でんしゃ','電車','densha','densya:o,dencha:x'],['ちょきん','貯金','chokin','tyokin:o,shokin:x'],['しゅくだい','宿題','shukudai','syukudai:o,chukudai:x'],['みかづき','三日月','mikazuki','mikaduki:k,mikatsuki:x'],['くつ','','kutsu','kutu:o,kusu:x'],['はなぢ','鼻血','hanaji','hanadi:k,hanachi:x'],['じゃがいも','','jagaimo','zyagaimo:o,chagaimo:x'],['ちきゅうぎ','地球ぎ','chikyūgi|chikyuugi','tikyûgi:o,chikyugi:l']]},
+{n:'つまる・はねる線',d:'小さい「っ」と「ん」',c:'#0b7a43',m:'っ',w:[
+['きって','切手','kitte','kite:d,kiite:x'],['がっき','楽器','gakki','gaki:d,gatsuki:x'],['ざっし','雑誌','zasshi','zassi:o,zashi:d'],['まっちゃ','まっ茶','maccha','mattya:o,matcha:t'],['しっぽ','','shippo','sippo:o,shipo:d'],['らっぱ','','rappa','rapa:d,ratsupa:x'],['しんぶん','新聞','shinbun','shimbun:m,sinbun:o'],['さんぽ','','sanpo','sampo:m,sapo:x'],['えんぴつ','','enpitsu','empitsu:m,enpitu:o'],['ほんや','本屋','hon\'ya','honya:n,homya:m'],['きんえん','','kin\'en','kinen:n,kimen:m'],['にっちょく','日直','nicchoku','nittyoku:o,nichoku:d'],['あんまん','','anman','amman:m,aman:x'],['ねっこ','根っこ','nekko','neko:d,netsuko:x'],['やっきょく','薬局','yakkyoku','yakyoku:d,yatsukyoku:x']]},
+{n:'のばす音線',d:'お母さん・兄さん・平成など',c:'#8a2be2',m:'ー',w:[
+['おかあさん','お母さん','okāsan|okaasan','okasan:l'],['おとうさん','お父さん','otōsan|otousan','otosan:l,otoosan:e'],['おねえさん','お姉さん','onēsan|oneesan','onesan:l,oneisan:e'],['にいさん','兄さん','niisan','nisan:l,neesan:x'],['へいせい','平成','heisei','hesei:l,heesee:e'],['れいわ','令和','reiwa','rewa:l,reewa:e'],['ていえん','庭園','teien','teen:l,teeen:e'],['こうばん','交番','kōban|kouban','koban:l,kooban:e'],['くうき','空気','kūki|kuuki','kuki:l'],['おおさか','大阪','Ōsaka|Oosaka','Osaka:l,Ousaka:e'],['おうさま','王様','ōsama|ousama','osama:l,oosama:e'],['おおかみ','','ōkami|ookami','okami:l,oukami:e'],['せんせい','先生','sensei','sense:l,sensee:e'],['がっこう','学校','gakkō|gakkou','gakko:l,gakkoo:e'],['きゅうしょく','給食','kyūshoku|kyuushoku','kyushoku:l,kyûsyoku:o'],['しいたけ','','shiitake','shitake:l,siitake:o'],['にいがた','新潟','Niigata','Nigata:l,niigata:c'],['とけい','時計','tokei','toke:l,tokee:e'],['おおあめ','大雨','ōame|ooame','oame:l,ouame:e']]},
+{n:'ごんぎつね線',d:'お話に出てくる言葉',c:'#c75a00',m:'ご',w:[
+['ごん','名前','Gon','gon:c,Gom:m'],['ひょうじゅう','兵十','Hyōjū|Hyoujuu','Hyôzyû:o,Hyoju:l'],['きつね','','kitsune','kitune:o,kisune:x'],['くり','','kuri','kure:x,kuli:x'],['まつたけ','','matsutake','matutake:o,masutake:x'],['うなぎ','','unagi','unaji:x,umagi:x'],['いわし','','iwashi','iwasi:o,iwachi:x'],['いたずら','','itazura','itadura:k,itasura:x'],['ひがんばな','','higanbana','higambana:m,higabana:x'],['かみさま','神様','kamisama','kamizama:x,kanisama:x'],['ひなわじゅう','火なわじゅう','hinawajū|hinawajuu','hinawazyû:o,hinawaju:l'],['つぐない','','tsugunai','tugunai:o,sugunai:x'],['おっかあ','','okkā|okkaa','okka:l,okaa:d'],['むら','村','mura','mula:x,nura:x']]},
+{n:'アルファベット線',d:'大文字と小文字（書くのは小文字）',c:'#1450c8',m:'A',abc:1,w:[]}];
+const near={b:'dph',d:'bpq',p:'qbd',q:'pgd',g:'qyj',i:'jlt',j:'igy',l:'itk',h:'nbk',n:'hmu',m:'nwu',u:'nvy',v:'uwy',w:'vmx',y:'vgj',f:'tjl',t:'fil',r:'nvs',a:'oeq',e:'aco',c:'eos',o:'cae',s:'zcx',z:'sxn',x:'kzy',k:'xht'};
+for(const c in near){L[4].w.push([c.toUpperCase(),'小文字は？',c,[...near[c]].slice(0,3).map(k=>k+':z').join()]);L[4].w.push([c,'大文字は？',c.toUpperCase(),[...near[c]].slice(0,3).map(k=>k.toUpperCase()+':z').join()])}
+let li=0,game='write',q=[],pos=0,first=0,miss=[],cur,sp=[],strokes=[],guide=false,shown=false,done=false,total=10;
+const show=id=>{for(const s of['home','letters','play','end','table'])$(s).hidden=s!==id;scrollTo(0,0)};
+const lines=()=>{$('lines').innerHTML=L.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===li}" style="--c:${l.c}"><i>${l.m}</i><span>${l.n}</span><small>${l.d}</small></button>`).join('');document.querySelector('[data-g=tile]').disabled=!!L[li].abc};
+$('lines').onclick=e=>{const b=e.target.closest('button');if(b){li=+b.dataset.i;lines()}};
+$('games').onclick=e=>{const b=e.target.closest('button');if(b){game=b.dataset.g;start()}};
+function start(){q=sh(L[li].abc&&game==='write'?L[li].w.filter(w=>w[2]>='a'):L[li].w).slice(0,10);total=q.length;pos=first=0;miss=[];$('qs').style.setProperty('--c',L[li].c);$('dots').innerHTML='<i></i>'.repeat(total+1);show('play');ask()}
+const setMsg=h=>{$('msg').innerHTML=h;$('msg').className=h?'on':''};
+function ask(){
+ cur=q[0];done=shown=false;const A=cur[2].split('|');
+ $('count').textContent=`あと ${total-pos} 駅`;$('train').style.left=`calc((100% - 92px) * ${pos/total})`;
+ $('kana').textContent=cur[0];$('kana').className=L[li].abc?'r':'';$('kan').textContent=cur[1];$('ans').textContent='';setMsg('');
+ $('next').hidden=$('self').hidden=true;$('opts').hidden=game!=='pick';$('tilebox').hidden=game!=='tile';$('writebox').hidden=game!=='write';
+ if(game==='pick'){const a=A[Math.random()*A.length|0];$('opts').innerHTML=sh([a+':',...cur[3].split(',')]).map(s=>{const k=s.lastIndexOf(':');return`<button class="r" data-r="${s.slice(k+1)}">${s.slice(0,k)}</button>`}).join('')}
+ if(game==='tile'){sp=[];const n={};for(const a of A){const c={};for(const x of a)c[x]=(c[x]||0)+1;for(const x in c)n[x]=Math.max(n[x]||0,c[x])}
+  let t=[];for(const x in n)t.push(...x.repeat(n[x]));t.push(...sh([...'tkyhsmz'].filter(x=>!n[x])).slice(0,2));$('tiles').innerHTML=sh(t).map(x=>`<button class="r">${x}</button>`).join('');build()}
+ if(game==='write'){strokes=[];$('wcheck').disabled=false;draw()}
+}
+function result(ok,extra){done=true;const A=cur[2].split('|');$('ans').textContent=A.join('　／　');
+ if(!cur.again&&ok)first++;if(!ok&&!miss.includes(cur))miss.push(cur);
+ setMsg(`<strong class="${ok?'g':'b'}">${ok?'せいかい！':'おしい！'}</strong><p>${extra||''}</p>${A[1]?`<p><span class="r">${A[0]}</span> と <span class="r">${A[1]}</span>、どちらの書き方でも正しいよ。</p>`:''}`);
+ q.shift();if(ok)pos++;else{const c=cur.slice();c.again=1;miss=miss.filter(m=>m!==cur);if(!miss.some(m=>m[0]===c[0]))miss.push(c);q.push(c)}
+ $('train').style.left=`calc((100% - 92px) * ${pos/total})`;$('count').textContent=`あと ${total-pos} 駅`;$('next').hidden=false;$('next').textContent=q.length?'つぎの駅へ':'しゅうてんへ'}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const r=b.dataset.r;for(const x of $('opts').children){x.disabled=true;if(!x.dataset.r)x.className='r yes'}if(r)b.className='r no';
+ result(!r,r&&r!=='z'?`<span class="r">${b.textContent}</span> ${W[r]}`:'')};
+const build=()=>{$('ans').textContent=sp.map(b=>b.textContent).join('');$('check').disabled=$('back').disabled=$('clear').disabled=!sp.length};
+$('tiles').onclick=e=>{const b=e.target.closest('button');if(b&&!done&&!b.disabled){b.disabled=true;sp.push(b);build()}};
+$('back').onclick=()=>{if(!done&&sp.length){sp.pop().disabled=false;build()}};
+$('clear').onclick=()=>{if(!done){sp.forEach(b=>b.disabled=false);sp=[];build()}};
+$('check').onclick=()=>{if(done)return;const s=sp.map(b=>b.textContent).join(''),A=cur[2].split('|');let x='';if(!A.includes(s)){const w=cur[3].split(',').find(v=>v.split(':')[0]===s);x=`<span class="r">${s}</span> `+(w?W[w.split(':')[1]]:'と書いたよ。看板のつづりと見くらべよう。')}for(const b of $('tiles').children)b.disabled=true;$('check').disabled=$('back').disabled=$('clear').disabled=true;result(A.includes(s),x)};
+$('next').onclick=()=>q.length?ask():finish();
+function finish(){$('score').textContent=`${total}駅のうち、1回でせいかいしたのは ${first}駅。`;
+ $('review').innerHTML=miss.length?'<h2>もう一度見ておこう</h2><div class="row">'+miss.map(m=>`<div class="rule">${m[0]}<br><span class="r">${m[2].split('|').join(' ／ ')}</span></div>`).join('')+'</div>':'<p>ぜんぶ1回でせいかい。すごい！</p>';show('end')}
+// 手書き
+const cv=$('cv'),cx=cv.getContext('2d');let live=null;
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);const t=cur?cur[2].split('|')[0]:'a',F='Andika,"Trebuchet MS",sans-serif';
+ let s=120;cx.font=`${s}px ${F}`;const wd=cx.measureText(t).width;if(wd>w-32)s*=(w-32)/wd;cx.font=`${s}px ${F}`;
+ const xh=cx.measureText('x').actualBoundingBoxAscent,cap=cx.measureText('H').actualBoundingBoxAscent,ds=cx.measureText('p').actualBoundingBoxDescent,b=(h+cap-ds)/2;
+ [[b-cap,'#9aa3b8'],[b-xh,'#9aa3b8'],[b,'#d8341f'],[b+ds,'#9aa3b8']].forEach(([y,c])=>{cx.strokeStyle=c;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(8,y);cx.lineTo(w-8,y);cx.stroke()});
+ if(guide||shown){cx.fillStyle=shown?'#1450c877':'#1450c82e';cx.fillText(t,16,b)}
+ cx.strokeStyle='#1b1d2a';cx.lineWidth=5;cx.lineCap=cx.lineJoin='round';for(const k of strokes){cx.beginPath();k.forEach((p,i)=>i?cx.lineTo(p[0]*w,p[1]):cx.moveTo(p[0]*w,p[1]));if(k.length===1)cx.lineTo(k[0][0]*w+.1,k[0][1]);cx.stroke()}}
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,e.clientY-r.top]};
+cv.onpointerdown=e=>{if(shown||live!==null)return;live=e.pointerId;cv.setPointerCapture(live);strokes.push([pt(e)]);draw()};
+cv.onpointermove=e=>{if(e.pointerId!==live||!strokes.length)return;strokes[strokes.length-1].push(pt(e));draw()};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===live)live=null};
+$('wclear').onclick=()=>{if(!shown){strokes=[];draw()}};$('wundo').onclick=()=>{if(!shown){strokes.pop();draw()}};
+$('guide').onclick=()=>{guide=!guide;$('guide').setAttribute('aria-pressed',guide);$('guide').textContent=guide?'なぞるのをやめる':'なぞって書く';draw()};
+$('wcheck').onclick=()=>{shown=true;$('wcheck').disabled=true;draw();$('ans').textContent=cur[2].split('|').join('　／　');setMsg(`<strong>青いお手本とくらべよう</strong><p>つづりは合っている？ 4本の線の中で、高さは合っている？</p>`);$('self').hidden=false};
+$('good').onclick=()=>{result(true);$('self').hidden=true;$('next').click()};$('ng').onclick=()=>{result(false);$('self').hidden=true;$('next').click()};
+const ro=new ResizeObserver(draw);ro.observe(cv);document.fonts?.load('40px Andika').then(draw,()=>{});
+// 小文字の練習（高さ：上0・中50・赤い線110・下160）
+const G={a:'M58 60C48 44 2 44 2 80C2 118 50 118 58 88L58 50L58 110',b:'M2 0L2 110L2 80C10 44 60 44 60 80C60 118 10 118 2 86',c:'M54 62C42 42 2 46 2 80C2 116 42 118 54 98',d:'M58 60C48 44 2 44 2 80C2 118 50 118 58 88L58 0L58 110',e:'M3 78L57 78C57 40 2 40 2 80C2 118 44 118 55 98',f:'M44 6C30 -4 18 2 18 22L18 110|M2 50L38 50',g:'M58 60C48 44 2 44 2 80C2 118 50 118 58 88L58 50L58 135C58 168 14 166 4 148',h:'M2 0L2 110L2 78C8 44 52 40 52 76L52 110',i:'M5 50L5 110|M5 24L5 27',j:'M24 50L24 138C24 162 8 164 0 154|M24 24L24 27',k:'M2 0L2 110|M46 50L3 84|M18 73L50 110',l:'M5 0L5 110',m:'M2 50L2 110L2 74C6 44 42 42 42 74L42 110L42 74C46 44 82 42 82 74L82 110',n:'M2 50L2 110L2 78C8 44 52 40 52 76L52 110',o:'M30 50C-8 50 -8 110 30 110C68 110 68 50 30 50',p:'M2 50L2 160L2 80C10 44 60 44 60 80C60 118 10 118 2 86',q:'M58 60C48 44 2 44 2 80C2 118 50 118 58 88L58 50L58 160',r:'M2 50L2 110L2 80C6 56 20 46 36 54',s:'M48 60C38 44 4 46 4 64C4 84 50 76 50 95C50 116 10 116 0 98',t:'M18 14L18 94C18 112 32 114 42 106|M0 50L38 50',u:'M2 50L2 84C2 118 46 118 52 84L52 50L52 110',v:'M0 50L27 110L54 50',w:'M0 50L20 110L40 50L60 110L80 50',x:'M2 50L50 110|M50 50L2 110',y:'M2 50L28 108|M54 50L6 160',z:'M2 50L50 50L2 110L50 110'};
+const GR=[['まん中の高さ','aceimnorsuvwxz'],['上の線まで','bdfhklt'],['下の線まで','gjpqy']],order=GR.map(g=>g[1]).join('');
+const pts={};for(const k in G)pts[k]=G[k].split('|').map(d=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);const n=p.getTotalLength(),o=[];for(let i=0;i<=n;i+=2){const q=p.getPointAtLength(i);o.push([q.x,q.y])}return o});
+const lc=$('lt'),lx=lc.getContext('2d'),okL=new Set;let ch='a',ls=[],lid=null,t0=0,raf=0;
+const box=a=>{const x=a.map(p=>p[0]),y=a.map(p=>p[1]);return[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};
+const geo=()=>{const w=lc.clientWidth,s=Math.min(w/3/112,1.5);return{w,s,h:160*s+48,top:24}};
+function ld(){const{w,s,h,top}=geo(),d=devicePixelRatio||1;if(!w)return;lc.style.height=h+'px';const W=Math.round(w*d),H=Math.round(h*d);if(lc.width!==W||lc.height!==H){lc.width=W;lc.height=H}
+ lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,w,h);lx.lineCap=lx.lineJoin='round';
+ for(const y of[0,50,110,160]){lx.strokeStyle=y===110?'#d8341f':'#9aa3b8';lx.lineWidth=y===110?2.5:1.5;lx.beginPath();lx.moveTo(6,top+y*s);lx.lineTo(w-6,top+y*s);lx.stroke()}
+ lx.strokeStyle='#d5d9e4';lx.lineWidth=2;for(const i of[1,2]){lx.beginPath();lx.moveTo(w/3*i,0);lx.lineTo(w/3*i,h);lx.stroke()}
+ const P=pts[ch],b=box(P.flat()),ox=i=>w/3*(i+.5)-(b[0]+b[2])/2*s,line=(a,x,c,lw)=>{if(!a.length)return;lx.strokeStyle=c;lx.lineWidth=lw;lx.beginPath();a.forEach((p,i)=>lx[i?'lineTo':'moveTo'](x+p[0]*s,top+p[1]*s));lx.stroke()};
+ let n=matchMedia('(prefers-reduced-motion:reduce)').matches?1e9:(performance.now()-t0)/11,more=false;
+ for(const a of P){line(a,ox(0),'#1450c830',8*s);line(a,ox(1),'#1450c838',8*s)}
+ for(const a of P){if(n>0)line(a.slice(0,Math.ceil(n)),ox(0),'#1450c8',6*s);if(n<a.length){more=true}n-=a.length+25}
+ // 書きはじめと書き順
+ lx.textAlign='center';lx.textBaseline='middle';lx.font='800 13px sans-serif';P.forEach((a,i)=>{for(const c of[0,1]){const x=ox(c)+a[0][0]*s-(P.length>1&&i===1&&a.length<5?16:0),y=top+a[0][1]*s-(P.length>1&&i===1&&a.length<5?0:0);lx.fillStyle='#d8341f';lx.beginPath();lx.arc(x,y,9,0,7);lx.fill();lx.fillStyle='#fff';lx.fillText(i+1,x,y+.5)}});
+ for(const k of ls){lx.strokeStyle='#1b1d2a';lx.lineWidth=5;lx.beginPath();k.forEach((p,i)=>lx[i?'lineTo':'moveTo'](p[0]*w,top+p[1]*s));if(k.length===1)lx.lineTo(k[0][0]*w+.1,top+k[0][1]*s);lx.stroke()}
+ cancelAnimationFrame(raf);if(more)raf=requestAnimationFrame(ld)}
+const lm=(a,b)=>{$('lmsg').innerHTML=`<strong>${a}</strong><p>${b}</p>`};
+const chips=()=>{$('lgs').innerHTML=GR.map(([n,l])=>`<div class="lg"><span>${n}</span><div>${[...l].map(c=>`<button class="r${okL.has(c)?' ok':''}" data-c="${c}" aria-current="${c===ch}">${c}</button>`).join('')}</div></div>`).join('')};
+function setL(c){ch=c;ls=[];t0=performance.now();chips();const g=GR.find(g=>g[1].includes(c));lm(`<span class="r">${c}</span> は「${g[0]}」の文字`,'お手本を見て、なぞって、右のますに自分で書こう。');ld()}
+$('lgs').onclick=e=>{const b=e.target.closest('button');if(b)setL(b.dataset.c)};
+const lp=e=>{const r=lc.getBoundingClientRect(),g=geo();return[(e.clientX-r.left)/r.width,(e.clientY-r.top-g.top)/g.s]};
+lc.onpointerdown=e=>{if(lid!==null)return;lid=e.pointerId;lc.setPointerCapture(lid);ls.push([lp(e)]);ld()};
+lc.onpointermove=e=>{if(e.pointerId!==lid||!ls.length)return;ls[ls.length-1].push(lp(e));ld()};
+lc.onpointerup=lc.onpointercancel=e=>{if(e.pointerId===lid)lid=null};
+$('lplay').onclick=()=>{t0=performance.now();ld()};$('lundo').onclick=()=>{ls.pop();ld()};$('lclear').onclick=()=>{ls=[];ld()};
+$('lcheck').onclick=()=>{const{w,s}=geo(),me=ls.filter(k=>k.reduce((a,p)=>a+p[0],0)/k.length>2/3).flat().map(p=>[p[0]*w/s,p[1]]);
+ if(me.length<3)return lm('右のますに書いてみよう','「自分で書く」のますの文字を見るよ。');
+ const M=pts[ch].flat(),a=box(M),b=box(me),t=b[1]-a[1],u=b[3]-a[3],dx=(a[0]+a[2]-b[0]-b[2])/2,m=[];
+ if(t>15)m.push('上がひくいよ。もう少し上から書こう。');if(t<-15)m.push('上にはみ出しているよ。');if(u<-15)m.push(a[3]>120?'下の線までのばそう。':'下がういているよ。赤い線にのせよう。');if(u>15)m.push(a[3]>120?'下にのびすぎているよ。':'赤い線より下に出ているよ。');
+ const far=M.reduce((q,p)=>q+Math.min(...me.map(z=>Math.hypot(z[0]+dx-p[0],z[1]-p[1]))),0)/M.length;
+ if(!m.length&&far>13)m.push('高さはいいね。形をお手本ともう一度くらべてみよう。');
+ if(m.length)lm('もう少し！',m.join(' '));else{okL.add(ch);chips();lm('いい高さ！',okL.size===26?'26文字ぜんぶ書けたよ。つぎは言葉で練習しよう。':`あと ${26-okL.size} 文字。`)}};
+$('lnext').onclick=()=>setL(order[(order.indexOf(ch)+1)%26]);
+$('lhome').onclick=()=>show('home');$('toLet').onclick=()=>{show('letters');setL(ch)};
+const ro2=new ResizeObserver(ld);ro2.observe(lc.parentElement);
+// 表
+const row=(k,r)=>{const K=[...k],R=r.split(' ');return'<div>'+K.map((c,i)=>c==='・'?'<i></i>':`<span class="${'しちつふじぢ'.includes(c)?'ch':''}">${c}<em>${R[i]}</em></span>`).join('')+'</div>'};
+$('tb').innerHTML=[['あいうえお','a i u e o'],['かきくけこ','ka ki ku ke ko'],['さしすせそ','sa shi su se so'],['たちつてと','ta chi tsu te to'],['なにぬねの','na ni nu ne no'],['はひふへほ','ha hi fu he ho'],['まみむめも','ma mi mu me mo'],['や・ゆ・よ','ya - yu - yo'],['らりるれろ','ra ri ru re ro'],['わ・・・を','wa - - - o'],['ん・・・・','n - - - -'],['がぎぐげご','ga gi gu ge go'],['ざじずぜぞ','za ji zu ze zo'],['だぢづでど','da ji zu de do'],['ばびぶべぼ','ba bi bu be bo'],['ぱぴぷぺぽ','pa pi pu pe po']].map(a=>row(...a)).join('');
+$('ty').innerHTML=[['き','ky'],['し','sh'],['ち','ch'],['に','ny'],['ひ','hy'],['み','my'],['り','ry'],['ぎ','gy'],['じ','j'],['び','by'],['ぴ','py']].map(([k,r])=>['ゃa','ゅu','ょo'].map(v=>`<span class="${'しちじ'.includes(k)?'ch':''}">${k+v[0]}<em>${r+v[1]}</em></span>`).join('')).join('');
+$('toTable').onclick=()=>show('table');$('quit').onclick=$('home2').onclick=$('home3').onclick=()=>show('home');$('again').onclick=start;
+lines();
+}
+</script></body></html>
